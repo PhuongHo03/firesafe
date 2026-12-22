@@ -69,12 +69,12 @@ Lưu ý production: Nginx là gateway network, không thay thế auth nghiệp v
 | `backend` | `backend/Dockerfile` | internal `8080` | Spring Boot API |
 | `worker` | `ai-worker/Dockerfile` | internal `8090` | AI Worker RTSP preview/detect |
 | `adminer` | `adminer:4.8.1` | `7001` | DB UI |
-| `minio` console | `minio/minio` | `7002` | MinIO UI |
+| `minio` console | `bitnamilegacy/minio` | `7002` | MinIO UI |
 | `redisinsight` | `redis/redisinsight` | `7003` | Redis UI |
 | `rabbitmq` UI | `rabbitmq:3.13-management-alpine` | `7004` | RabbitMQ management UI |
 | `prometheus` | `prom/prometheus` | `7005` | Scrape/store metrics + Prometheus UI/API |
 | `mariadb` | `mariadb:11.4` | internal `3306` | DB chính |
-| `minio` API | `minio/minio` | internal `9000` | Snapshot object storage |
+| `minio` API | `bitnamilegacy/minio` | internal `9000` | Snapshot object storage |
 | `redis` | `redis:7.4-alpine` | internal `6379` | Alert debounce, alert list cache, preview reservations, metrics cache |
 | `rabbitmq` AMQP | `rabbitmq:3.13-management-alpine` | internal `5672` | Queue |
 | `rabbitmq` Prometheus | `rabbitmq:3.13-management-alpine` | internal `15692` | RabbitMQ metrics endpoint |

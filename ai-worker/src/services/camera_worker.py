@@ -9,7 +9,9 @@ from typing import Optional, Sequence
 import cv2
 
 from src.repositories.backend_client import BackendClient
+from src.services.alert_dispatcher import AlertDispatcher, PendingAlert
 from src.services.inference_scheduler import InferenceCandidate, InferenceResult
+from src.services.sustained_detection import SustainedDetection
 from src.utils.snapshot import encode_png
 from src.repositories.storage import MinioSnapshotStorage
 
@@ -216,8 +218,10 @@ class CameraWorker:
         self._lock = threading.Lock()
         self._latest_detections: list[Detection] = []
         self._latest_detection_at = 0.0
-        self._sustained_detection_started_at: float | None = None
-        self._last_alert_sent_at = 0.0
+        self._sustained_detection = SustainedDetection(
+            config.sustained_detection_seconds, config.detection_interval_seconds
+        )
+        self._last_alert_submitted_at: float | None = None
         self._last_alert_at: Optional[str] = None
         self._started_at = datetime.now(timezone.utc).isoformat()
         self._detections_total = 0
@@ -227,26 +231,29 @@ class CameraWorker:
         self._last_submitted_frame_seq = 0
         self._last_processed_frame_seq = 0
         self._last_inference_submitted_at = 0.0
-        self._backend: BackendClient | None = None
-        self._storage: MinioSnapshotStorage | None = None
+        self._dispatcher: AlertDispatcher | None = None
 
     def start(self):
         if self._running:
             return
-        self._backend = BackendClient(self.config.backend_url, self.config.username, self.config.password)
-        self._storage = MinioSnapshotStorage(
+        backend = BackendClient(self.config.backend_url, self.config.username, self.config.password)
+        storage = MinioSnapshotStorage(
             self.config.minio_url,
             self.config.minio_access_key,
             self.config.minio_secret_key,
             self.config.minio_bucket,
         )
-        self._backend.login()
+        backend.login()
+        self._dispatcher = AlertDispatcher(self.config.camera_id, backend, storage, self._mark_alert_sent)
+        self._dispatcher.start()
         self._running = True
         self._scheduler.register(self)
 
     def stop(self):
         self._running = False
         self._scheduler.unregister(self.config.camera_id)
+        if self._dispatcher:
+            self._dispatcher.stop()
 
     def status(self) -> dict:
         running, error, has_frame = self._source.status()
@@ -354,29 +361,20 @@ class CameraWorker:
             self._detections_total += len(detections)
         self._set_detections(detections, now)
         alert_detections = self._alert_detections(detections)
-        if not alert_detections:
-            self._sustained_detection_started_at = None
+        if not self._sustained_detection.observe(now, bool(alert_detections)):
             return
-
-        if self._sustained_detection_started_at is None:
-            self._sustained_detection_started_at = now
-        if now - self._sustained_detection_started_at < self.config.sustained_detection_seconds:
+        if self._last_alert_submitted_at is not None and now - self._last_alert_submitted_at < self.config.alert_cooldown_seconds:
             return
-        if now - self._last_alert_sent_at < self.config.alert_cooldown_seconds:
-            return
-
-        if not self._backend or not self._storage:
+        if not self._dispatcher or self._dispatcher.busy:
             return
 
         detection = max(alert_detections, key=lambda item: item.confidence)
-        reservation = self._backend.reserve_alert(self.config.camera_id, detection.label)
-        self._last_alert_sent_at = now
-        if not reservation.get("reserved"):
-            return
-
         annotated_frame = self._draw_detections(result.frame, alert_detections)
-        image_url = self._storage.upload(self.config.camera_id, detection.label, encode_png(annotated_frame))
-        self._backend.create_alert(self.config.camera_id, detection.label, detection.confidence, image_url, reservation["reservationToken"])
+        alert = PendingAlert(detection.label, detection.confidence, encode_png(annotated_frame))
+        if self._dispatcher.submit(alert):
+            self._last_alert_submitted_at = now
+
+    def _mark_alert_sent(self):
         with self._lock:
             self._alerts_sent_total += 1
             self._last_alert_at = datetime.now(timezone.utc).isoformat()

@@ -11,8 +11,10 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.HtmlUtils;
 
 import java.net.URI;
+import java.time.Duration;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.Optional;
@@ -23,6 +25,9 @@ public class TelegramNotificationService {
 
     private static final String SEND_MESSAGE_API_URL = "https://api.telegram.org/bot{token}/sendMessage";
     private static final String SEND_PHOTO_API_URL = "https://api.telegram.org/bot{token}/sendPhoto";
+    /** Without limits a silent connection would block every later alert in the queue. */
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
+    private static final Duration READ_TIMEOUT = Duration.ofSeconds(10);
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss dd/MM/yyyy");
 
     @Value("${telegram.enabled:false}")
@@ -39,7 +44,7 @@ public class TelegramNotificationService {
 
     public TelegramNotificationService(MinioService minioService, RestTemplateBuilder builder) {
         this.minioService = minioService;
-        this.restTemplate = builder.build();
+        this.restTemplate = builder.connectTimeout(CONNECT_TIMEOUT).readTimeout(READ_TIMEOUT).build();
     }
 
     /**
@@ -191,15 +196,20 @@ public class TelegramNotificationService {
                 🕐 <b>Thời gian:</b> %s
                 🆔 <b>Alert ID:</b> #%d
                 """,
-                alert.getCamera().getName(),
+                escape(alert.getCamera().getName()),
                 alert.getCamera().getLocation() == null || alert.getCamera().getLocation().isBlank()
                         ? "Không xác định"
-                        : alert.getCamera().getLocation(),
-                alert.getLabel().toUpperCase(),
+                        : escape(alert.getCamera().getLocation()),
+                escape(alert.getLabel().toUpperCase()),
                 alert.getConfidence().doubleValue() * 100,
                 alert.getDetectedAt().format(FORMATTER),
                 alert.getId()
         );
+    }
+
+    /** Telegram refuses the whole message when a name such as "Kho A < B" breaks its HTML. */
+    private static String escape(String text) {
+        return HtmlUtils.htmlEscape(text, "UTF-8");
     }
 
     // --- Custom exceptions để phân biệt loại lỗi trong retry logic ---

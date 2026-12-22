@@ -103,6 +103,6 @@ telegram:
 
 notification:
   retry:
-    max-attempts: 3
-    initial-delay-ms: 2000   # 2 giây
-    multiplier: 2.0           # exponential: 2s → 4s → 8s
+    max-attempts: 8
+    initial-delay-ms: 1000
+    multiplier: 2.0           # 1s → 2s → 4s ... → 64s, waits out about two minutes of trouble

@@ -63,7 +63,11 @@ services:
       - firesafe-net
 
   minio:
-    image: minio/minio:latest
+    # MinIO took its own images off Docker Hub and Quay in September 2026. This is the last free Bitnami build.
+    # It gets no more updates, so plan a move to a storage server that is still maintained.
+    image: bitnamilegacy/minio:2025.7.23
+    user: "0"
+    entrypoint: ["minio"]
     container_name: firesafe-minio
     command: server /data --console-address ":9001"
     environment:
