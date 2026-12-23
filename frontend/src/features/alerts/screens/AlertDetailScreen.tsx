@@ -18,13 +18,13 @@ export default function AlertDetailScreen() {
   return (
     <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
       <Sidebar />
-      <main className="alert-detail-page">
+      <main id="noi-dung" tabIndex={-1} className="alert-detail-page">
         <button id="back-btn" onClick={() => router.back()} className="alert-detail-back">
           <ArrowLeft size={16} /> Quay lại
         </button>
 
         {loading && <p style={{ color: "var(--text-muted)" }}>Đang tải...</p>}
-        {error && <p style={{ color: "var(--accent)" }}>{error}</p>}
+        {error && <p role="alert" style={{ color: "var(--accent)" }}>{error}</p>}
 
         {alert && (
           <div className="alert-detail-shell">
@@ -74,6 +74,7 @@ export default function AlertDetailScreen() {
             gap: 0.4rem;
             margin-bottom: clamp(1rem, 2vh, 1.5rem);
             font-size: 0.95rem;
+            min-height: 24px;
             padding: 0;
           }
 

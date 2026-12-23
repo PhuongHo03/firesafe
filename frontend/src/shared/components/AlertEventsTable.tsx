@@ -45,7 +45,10 @@ export default function AlertEventsTable<T extends AlertEventsTableItem>({ alert
             onMouseEnter={event => (event.currentTarget.style.background = "var(--surface-2)")}
             onMouseLeave={event => (event.currentTarget.style.background = "transparent")}
           >
-            <td style={td}><span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>#{alert.id}</span></td>
+            <td style={td}>
+              {/* Mở được bằng bàn phím: cú bấm nổi lên hàng. */}
+              <button type="button" aria-label={`Xem cảnh báo #${alert.id}`} style={openBtn}>#{alert.id}</button>
+            </td>
             <td style={td}>{alert.cameraName}</td>
             <td style={td}>
               <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>
@@ -101,6 +104,7 @@ function getAlertLabelColor(label: string) {
   return label === "fire" ? "var(--accent)" : "var(--yellow)";
 }
 
+const openBtn: React.CSSProperties = { minWidth: 24, minHeight: 24, background: "transparent", border: "none", padding: 0, color: "var(--text-muted)", cursor: "pointer", fontSize: "0.85rem" };
 const th: React.CSSProperties = { padding: "0.75rem 1rem", textAlign: "left", fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" };
 const td: React.CSSProperties = { padding: "0.85rem 1rem", fontSize: "0.9rem" };
 const emptyTd: React.CSSProperties = { textAlign: "center", padding: "3rem", color: "var(--text-muted)" };

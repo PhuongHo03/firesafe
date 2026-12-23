@@ -107,7 +107,7 @@ export default function CameraDetailScreen() {
   return (
     <div style={{ display: "flex", minHeight: "100vh", background: "var(--bg)" }}>
       <Sidebar />
-      <main style={{ flex: 1, minWidth: 0, overflowY: "auto", padding: "1.5rem clamp(1rem, 2.5vw, 2rem)" }}>
+      <main id="noi-dung" tabIndex={-1} style={{ flex: 1, minWidth: 0, overflowY: "auto", padding: "1.5rem clamp(1rem, 2.5vw, 2rem)" }}>
         <div style={{ maxWidth: "1280px", margin: "0 auto" }}>
           <button onClick={() => router.back()} style={backBtn}>
             <ArrowLeft size={16} /> Quay lại
@@ -167,6 +167,7 @@ export default function CameraDetailScreen() {
 
                   <div style={alertsControlRow}>
                     <select
+                      aria-label="Chọn alert để xem chi tiết"
                       disabled={alerts.length === 0}
                       defaultValue=""
                       onChange={event => goToAlert(event.target.value)}
@@ -226,6 +227,7 @@ const backBtn: React.CSSProperties = {
   alignItems: "center",
   gap: "0.4rem",
   marginBottom: "1rem",
+  minHeight: 24,
   fontSize: "0.875rem",
   padding: 0,
 };
@@ -320,7 +322,6 @@ const alertSelect: React.CSSProperties = {
   color: "var(--text)",
   padding: "0.7rem 0.75rem",
   fontSize: "0.86rem",
-  outline: "none",
 };
 
 const alertsControlRow: React.CSSProperties = {

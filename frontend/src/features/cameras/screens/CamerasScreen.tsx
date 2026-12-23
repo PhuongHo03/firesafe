@@ -21,7 +21,7 @@ export default function CamerasScreen() {
   return (
     <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
       <Sidebar />
-      <main style={{ flex: 1, overflowY: "auto", padding: "2rem" }}>
+      <main id="noi-dung" tabIndex={-1} style={{ flex: 1, overflowY: "auto", padding: "2rem" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.5rem" }}>
           <h1 style={{ margin: 0, fontSize: "1.5rem", fontWeight: 700, display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <CameraIcon size={22} /> Quản lý Camera
@@ -30,14 +30,14 @@ export default function CamerasScreen() {
             <button id="cameras-refresh-btn" onClick={handleRefresh} style={refreshBtn}>
               <RefreshCw size={14} style={{ animation: refreshing ? "spin 1s linear infinite" : "none" }} /> Làm mới
             </button>
-            <button id="add-camera-btn" onClick={() => setShowForm(v => !v)} style={addBtn}>
+            <button id="add-camera-btn" aria-expanded={showForm} onClick={() => setShowForm(v => !v)} style={addBtn}>
               <Plus size={16} /> Thêm Camera
             </button>
           </div>
         </div>
 
         {showForm && <CameraForm form={form} saving={saving} onFieldChange={updateField} onSubmit={handleAdd} onCancel={() => setShowForm(false)} />}
-        {error && <div style={{ background: "var(--accent-dim)", border: "1px solid var(--accent)", borderRadius: "0.5rem", padding: "0.75rem 1rem", marginBottom: "1rem", color: "var(--accent)" }}>{error}</div>}
+        {error && <div role="alert" style={{ background: "var(--accent-dim)", border: "1px solid var(--accent)", borderRadius: "0.5rem", padding: "0.75rem 1rem", marginBottom: "1rem", color: "var(--accent)" }}>{error}</div>}
 
         <CameraGrid
           cameras={cameras}
@@ -59,4 +59,4 @@ export default function CamerasScreen() {
 }
 
 const refreshBtn: React.CSSProperties = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "0.5rem", padding: "0.5rem 1rem", color: "var(--text-muted)", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.875rem" };
-const addBtn: React.CSSProperties = { background: "var(--accent)", border: "none", borderRadius: "0.5rem", padding: "0.5rem 1rem", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.875rem", fontWeight: 600 };
+const addBtn: React.CSSProperties = { background: "var(--accent-strong)", border: "none", borderRadius: "0.5rem", padding: "0.5rem 1rem", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.875rem", fontWeight: 600 };

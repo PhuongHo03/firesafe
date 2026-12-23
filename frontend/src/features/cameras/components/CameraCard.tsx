@@ -85,7 +85,7 @@ export default function CameraCard({ camera, status, busy, busyAction, previewin
       <div style={{ position: "relative", zIndex: 2, display: "flex", gap: "0.75rem", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
           {showStartButton ? (
-            <button id={`start-detect-${camera.id}`} disabled={busy} onClick={() => onStartDetection(camera.id)} style={{ display: "flex", alignItems: "center", gap: "0.35rem", ...btnStyle, background: "var(--accent)", color: "#fff", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.7 : 1 }}>
+            <button id={`start-detect-${camera.id}`} disabled={busy} onClick={() => onStartDetection(camera.id)} style={{ display: "flex", alignItems: "center", gap: "0.35rem", ...btnStyle, background: "var(--accent-strong)", color: "#fff", cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.7 : 1 }}>
               {isStarting ? <Loader2 size={13} style={{ animation: "spin 1s linear infinite" }} /> : <Play size={13} />} {isStarting ? "Đang bật..." : "Start Detect"}
             </button>
           ) : (
@@ -98,7 +98,7 @@ export default function CameraCard({ camera, status, busy, busyAction, previewin
           </Link>
         </div>
 
-        <button id={`delete-cam-${camera.id}`} onClick={() => onDeleteCamera(camera.id, camera.name)} style={{ display: "flex", alignItems: "center", gap: "0.3rem", background: "transparent", border: "none", color: "var(--accent)", cursor: "pointer", fontSize: "0.8rem", padding: 0 }}>
+        <button id={`delete-cam-${camera.id}`} onClick={() => onDeleteCamera(camera.id, camera.name)} style={{ display: "flex", alignItems: "center", gap: "0.3rem", background: "transparent", border: "none", color: "var(--accent)", cursor: "pointer", fontSize: "0.8rem", minHeight: 24, padding: 0 }}>
           <Trash2 size={13} /> Xóa
         </button>
       </div>
@@ -108,4 +108,4 @@ export default function CameraCard({ camera, status, busy, busyAction, previewin
 
 const cardLinkOverlay: React.CSSProperties = { position: "absolute", inset: 0, zIndex: 1, borderRadius: "0.75rem" };
 const btnStyle: React.CSSProperties = { border: "none", borderRadius: "0.5rem", padding: "0.5rem 1.25rem", cursor: "pointer", fontSize: "0.875rem", fontWeight: 600 };
-const detailLinkStyle: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: "0.35rem", color: "var(--text-muted)", textDecoration: "none", fontSize: "0.8rem", fontWeight: 600 };
+const detailLinkStyle: React.CSSProperties = { display: "inline-flex", alignItems: "center", minHeight: 24, gap: "0.35rem", color: "var(--text-muted)", textDecoration: "none", fontSize: "0.8rem", fontWeight: 600 };

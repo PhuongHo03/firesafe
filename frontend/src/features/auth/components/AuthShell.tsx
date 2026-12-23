@@ -10,7 +10,7 @@ interface AuthShellProps {
 
 export default function AuthShell({ title, subtitle, maxWidth = "400px", children }: AuthShellProps) {
   return (
-    <div style={{
+    <main style={{
       minHeight: "100vh",
       display: "flex",
       alignItems: "center",
@@ -52,6 +52,6 @@ export default function AuthShell({ title, subtitle, maxWidth = "400px", childre
       </div>
 
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-    </div>
+    </main>
   );
 }

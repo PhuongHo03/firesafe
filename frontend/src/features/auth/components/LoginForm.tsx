@@ -16,7 +16,7 @@ export default function LoginForm({ form, error, loading, onFieldChange, onSubmi
     <>
       <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
         <div>
-          <label style={labelStyle}>Email công ty</label>
+          <label htmlFor="email" style={labelStyle}>Email công ty</label>
           <input
             id="email"
             type="email"
@@ -30,7 +30,7 @@ export default function LoginForm({ form, error, loading, onFieldChange, onSubmi
         </div>
 
         <div>
-          <label style={labelStyle}>Mật khẩu</label>
+          <label htmlFor="password" style={labelStyle}>Mật khẩu</label>
           <input
             id="password"
             type="password"
@@ -59,5 +59,5 @@ export default function LoginForm({ form, error, loading, onFieldChange, onSubmi
 }
 
 const labelStyle: React.CSSProperties = { display: "block", fontSize: "0.875rem", color: "var(--text-muted)", marginBottom: "0.4rem" };
-const inputStyle: React.CSSProperties = { width: "100%", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "0.5rem", padding: "0.625rem 0.875rem", color: "var(--text)", fontSize: "0.95rem", outline: "none" };
-const submitBtn = (loading: boolean): React.CSSProperties => ({ background: loading ? "var(--surface-2)" : "var(--accent)", color: "#fff", border: "none", borderRadius: "0.5rem", padding: "0.75rem", fontSize: "1rem", fontWeight: 600, cursor: loading ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", transition: "opacity 0.2s", marginTop: "0.5rem" });
+const inputStyle: React.CSSProperties = { width: "100%", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "0.5rem", padding: "0.625rem 0.875rem", color: "var(--text)", fontSize: "0.95rem" };
+const submitBtn = (loading: boolean): React.CSSProperties => ({ background: loading ? "var(--surface-2)" : "var(--accent-strong)", color: "#fff", border: "none", borderRadius: "0.5rem", padding: "0.75rem", fontSize: "1rem", fontWeight: 600, cursor: loading ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", transition: "opacity 0.2s", marginTop: "0.5rem" });

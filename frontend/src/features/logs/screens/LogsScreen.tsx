@@ -57,7 +57,7 @@ export default function LogsScreen() {
   return (
     <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
       <Sidebar />
-      <main style={{ flex: 1, overflowY: "auto", padding: "2rem" }}>
+      <main id="noi-dung" tabIndex={-1} style={{ flex: 1, overflowY: "auto", padding: "2rem" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.5rem" }}>
           <div>
             <h1 style={{ margin: 0, fontSize: "1.5rem", fontWeight: 700, display: "flex", alignItems: "center", gap: "0.5rem" }}>
@@ -77,7 +77,7 @@ export default function LogsScreen() {
           </div>
         </div>
 
-        {error && <div style={errorBox}>{error}</div>}
+        {error && <div role="alert" style={errorBox}>{error}</div>}
         {loading && !summary ? <div style={emptyBox}>Đang tải runtime logs...</div> : summary && <LogsContent summary={summary} cameraMap={cameraMap} />}
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       </main>

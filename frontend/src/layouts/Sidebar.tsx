@@ -69,6 +69,8 @@ export default function Sidebar() {
   ];
 
   return (
+    <>
+    <a className="skip-link" href="#noi-dung">Tới nội dung chính</a>
     <aside style={{
       width: "220px",
       background: "var(--surface)",
@@ -85,11 +87,11 @@ export default function Sidebar() {
       </div>
 
       {/* Nav */}
-      <nav style={{ flex: 1, display: "flex", flexDirection: "column", gap: "0.25rem", padding: "0 0.75rem" }}>
+      <nav aria-label="Điều hướng chính" style={{ flex: 1, display: "flex", flexDirection: "column", gap: "0.25rem", padding: "0 0.75rem" }}>
         {links.map(({ href, icon: Icon, label }) => {
           const active = pathname === href;
           return (
-            <Link key={href} href={href} style={{
+            <Link key={href} href={href} aria-current={active ? "page" : undefined} style={{
               display: "flex",
               alignItems: "center",
               gap: "0.6rem",
@@ -106,13 +108,14 @@ export default function Sidebar() {
               <span style={{ flex: 1, minWidth: 0 }}>{label}</span>
               {href === "/alerts" && newAlertCount > 0 && (
                 <span
+                  role="img"
                   aria-label={`${newAlertCount} cảnh báo mới`}
                   style={{
                     minWidth: "1.25rem",
                     height: "1.25rem",
                     padding: "0 0.35rem",
                     borderRadius: 999,
-                    background: "var(--accent)",
+                    background: "var(--accent-strong)",
                     color: "#fff",
                     display: "inline-flex",
                     alignItems: "center",
@@ -155,5 +158,6 @@ export default function Sidebar() {
         </button>
       </div>
     </aside>
+    </>
   );
 }
