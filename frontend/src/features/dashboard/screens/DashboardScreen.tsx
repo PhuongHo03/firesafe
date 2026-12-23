@@ -15,7 +15,7 @@ export default function DashboardScreen() {
   return (
     <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
       <Sidebar />
-      <main style={{ flex: 1, overflowY: "auto", padding: "2rem" }}>
+      <main id="noi-dung" tabIndex={-1} style={{ flex: 1, overflowY: "auto", padding: "2rem" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.5rem" }}>
           <div>
             <h1 style={{ margin: 0, fontSize: "1.5rem", fontWeight: 700, display: "flex", alignItems: "center", gap: "0.5rem" }}>
@@ -32,14 +32,14 @@ export default function DashboardScreen() {
         </div>
 
         {error && (
-          <div style={{ background: "var(--accent-dim)", border: "1px solid var(--accent)", borderRadius: "0.5rem", padding: "0.75rem 1rem", marginBottom: "1rem", color: "var(--accent)" }}>
+          <div role="alert" style={{ background: "var(--accent-dim)", border: "1px solid var(--accent)", borderRadius: "0.5rem", padding: "0.75rem 1rem", marginBottom: "1rem", color: "var(--accent)" }}>
             {error}
           </div>
         )}
 
         <DashboardCards metrics={metrics} alertTotal={alertsState.total} />
 
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "1.5rem", marginBottom: "1.5rem" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "var(--luoi-hai, minmax(0, 2fr) minmax(0, 1fr))", gap: "1.5rem", marginBottom: "1.5rem" }}>
           <ChartCard title="Alerts theo giờ" subtitle="24 giờ gần nhất" data={hourlyChartData(metrics)} />
           <ChartCard title="Alerts theo loại" subtitle="Theo nhãn phát hiện" data={labelChartData(metrics)} />
         </div>

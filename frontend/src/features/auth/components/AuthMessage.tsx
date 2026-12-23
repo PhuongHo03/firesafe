@@ -1,7 +1,7 @@
 export default function AuthMessage({ children, tone = "error" }: { children: React.ReactNode; tone?: "error" | "success" }) {
   const success = tone === "success";
   return (
-    <div style={{
+    <div role={success ? "status" : "alert"} style={{
       background: success ? "rgba(34, 197, 94, 0.12)" : "var(--accent-dim)",
       border: `1px solid ${success ? "var(--green)" : "var(--accent)"}`,
       borderRadius: "0.5rem",

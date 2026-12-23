@@ -9,6 +9,7 @@ export default function AiWorkerRuntimeTable({ metrics, loading }: { metrics: Da
           <p style={sectionSubtitleStyle}>Workers: {metrics?.aiWorker.workers ?? 0} · RTSP sources: {metrics?.aiWorker.sources ?? 0}</p>
         </div>
       </div>
+      <div style={{ overflowX: "auto" }} tabIndex={0} role="region" aria-label="AI Worker runtime">
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead><tr style={{ borderBottom: "1px solid var(--border)" }}>{["Camera", "Detect", "Frame", "Detections", "Alerts", "Inference"].map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
         <tbody>
@@ -28,6 +29,7 @@ export default function AiWorkerRuntimeTable({ metrics, loading }: { metrics: Da
           ))}
         </tbody>
       </table>
+      </div>
     </section>
   );
 }

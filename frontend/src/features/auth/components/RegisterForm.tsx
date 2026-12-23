@@ -18,22 +18,22 @@ export default function RegisterForm({ form, error, success, loading, onFieldCha
     <>
       <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
         <div>
-          <label style={labelStyle}>Tên tài khoản</label>
+          <label htmlFor="username" style={labelStyle}>Tên tài khoản</label>
           <input id="username" type="text" value={form.username} onChange={e => onFieldChange("username", e.target.value)} required maxLength={100} autoComplete="name" style={inputStyle} placeholder="Nguyễn Văn A" />
         </div>
 
         <div>
-          <label style={labelStyle}>Email</label>
+          <label htmlFor="email" style={labelStyle}>Email</label>
           <input id="email" type="email" value={form.email} onChange={e => onFieldChange("email", e.target.value)} required autoComplete="email" style={inputStyle} placeholder={`user${ALLOWED_EMAIL_DOMAIN}`} />
         </div>
 
         <div>
-          <label style={labelStyle}>Mật khẩu</label>
+          <label htmlFor="password" style={labelStyle}>Mật khẩu</label>
           <input id="password" type="password" value={form.password} onChange={e => onFieldChange("password", e.target.value)} required minLength={6} autoComplete="new-password" style={inputStyle} placeholder="••••••••" />
         </div>
 
         <div>
-          <label style={labelStyle}>Xác nhận mật khẩu</label>
+          <label htmlFor="confirm-password" style={labelStyle}>Xác nhận mật khẩu</label>
           <input id="confirm-password" type="password" value={form.confirmPassword} onChange={e => onFieldChange("confirmPassword", e.target.value)} required minLength={6} autoComplete="new-password" style={inputStyle} placeholder="••••••••" />
         </div>
 
@@ -54,5 +54,5 @@ export default function RegisterForm({ form, error, success, loading, onFieldCha
 }
 
 const labelStyle: React.CSSProperties = { display: "block", fontSize: "0.875rem", color: "var(--text-muted)", marginBottom: "0.4rem" };
-const inputStyle: React.CSSProperties = { width: "100%", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "0.5rem", padding: "0.625rem 0.875rem", color: "var(--text)", fontSize: "0.95rem", outline: "none" };
-const submitBtn = (loading: boolean): React.CSSProperties => ({ background: loading ? "var(--surface-2)" : "var(--accent)", color: "#fff", border: "none", borderRadius: "0.5rem", padding: "0.75rem", fontSize: "1rem", fontWeight: 600, cursor: loading ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", transition: "opacity 0.2s", marginTop: "0.5rem" });
+const inputStyle: React.CSSProperties = { width: "100%", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "0.5rem", padding: "0.625rem 0.875rem", color: "var(--text)", fontSize: "0.95rem" };
+const submitBtn = (loading: boolean): React.CSSProperties => ({ background: loading ? "var(--surface-2)" : "var(--accent-strong)", color: "#fff", border: "none", borderRadius: "0.5rem", padding: "0.75rem", fontSize: "1rem", fontWeight: 600, cursor: loading ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", transition: "opacity 0.2s", marginTop: "0.5rem" });
