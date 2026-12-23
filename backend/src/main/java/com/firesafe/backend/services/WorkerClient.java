@@ -21,6 +21,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
@@ -28,6 +29,10 @@ import java.util.function.BooleanSupplier;
 @Slf4j
 @Service
 public class WorkerClient {
+
+    /** Without limits every request about a hung worker would keep a server thread for good. */
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
+    private static final Duration READ_TIMEOUT = Duration.ofSeconds(10);
 
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
@@ -37,7 +42,7 @@ public class WorkerClient {
             RestTemplateBuilder builder,
             ObjectMapper objectMapper,
             @Value("${firesafe.ai-worker.base-url:http://localhost:8090}") String baseUrl) {
-        this.restTemplate = builder.build();
+        this.restTemplate = builder.connectTimeout(CONNECT_TIMEOUT).readTimeout(READ_TIMEOUT).build();
         this.objectMapper = objectMapper;
         this.baseUrl = trimTrailingSlash(baseUrl);
     }

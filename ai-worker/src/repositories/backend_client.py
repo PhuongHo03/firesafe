@@ -24,37 +24,43 @@ class BackendClient:
         return self.token
 
     def reserve_alert(self, camera_id: int, label: str) -> dict:
-        if self.token is None:
-            self.login()
+        return self._post("/api/v1/alerts/reservations", {"cameraId": camera_id, "label": label})
 
-        headers = {"Authorization": f"Bearer {self.token}"}
-        response = requests.post(
-            f"{self.base_url}/api/v1/alerts/reservations",
-            json={"cameraId": camera_id, "label": label},
-            headers=headers,
-            timeout=10,
-        )
-        response.raise_for_status()
-        return response.json()
-
-    def create_alert(self, camera_id: int, label: str, confidence: float, image_url: str, reservation_token: str) -> dict:
-        if self.token is None:
-            self.login()
-
-        headers = {"Authorization": f"Bearer {self.token}"}
+    def create_alert(
+        self,
+        camera_id: int,
+        label: str,
+        confidence: float,
+        image_url: str,
+        reservation_token: str,
+        detected_at: datetime | None = None,
+    ) -> dict:
+        detected_at = (detected_at or datetime.now(LOCAL_TIMEZONE)).astimezone(LOCAL_TIMEZONE)
         payload = {
             "cameraId": camera_id,
             "confidence": confidence,
             "label": label,
             "imageUrl": image_url,
             "reservationToken": reservation_token,
-            "detectedAt": datetime.now(LOCAL_TIMEZONE).replace(tzinfo=None).isoformat(timespec="seconds"),
+            "detectedAt": detected_at.replace(tzinfo=None).isoformat(timespec="seconds"),
         }
-        response = requests.post(
-            f"{self.base_url}/api/v1/alerts",
-            json=payload,
-            headers=headers,
-            timeout=10,
-        )
+        return self._post("/api/v1/alerts", payload)
+
+    def _post(self, path: str, payload: dict) -> dict:
+        if self.token is None:
+            self.login()
+        response = self._send(path, payload)
+        if response.status_code in (401, 403):
+            # The token expires after a day while a camera runs for months: log in again and repeat once.
+            self.login()
+            response = self._send(path, payload)
         response.raise_for_status()
         return response.json()
+
+    def _send(self, path: str, payload: dict) -> requests.Response:
+        return requests.post(
+            f"{self.base_url}{path}",
+            json=payload,
+            headers={"Authorization": f"Bearer {self.token}"},
+            timeout=10,
+        )
