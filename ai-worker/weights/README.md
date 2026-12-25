@@ -20,6 +20,20 @@ The per-image rows count 2,301 images with fire or smoke and 2,005 clean images.
 
 Training and test images come from the same dataset, and the previous model was trained on a different one, so part of the gap is the change of dataset. Expect lower numbers on your own cameras, and check with your own footage before relying on the alerts. This is not a certified fire alarm.
 
+## Images from outside D-Fire
+
+On 25 December 2026 both models also scored images that neither was trained on, at threshold 0.25. The rows show the share of images with at least one detection, with 95% confidence intervals.
+
+| Images | Previous model | This model |
+|---|---|---|
+| Everyday photos, [COCO](https://cocodataset.org) val2017, 5,000 images (lower is better) | 8.8% (8.1 to 9.7) | 8.3% (7.6 to 9.1) |
+| Scenes without fire, [FIRE Dataset](https://www.kaggle.com/datasets/phylake1337/fire-dataset), 244 images (lower is better) | 8.6% (5.7 to 12.8) | 8.6% (5.7 to 12.8) |
+| Fire photos, FIRE Dataset, 740 images (higher is better) | 98.9% (97.9 to 99.5) | 99.3% (98.4 to 99.7) |
+
+So the gain on D-Fire does not carry over to everyday photos: there, both models raise about the same number of false detections, and most of the ones from this model are `smoke`. A single image is not an alert, because the worker waits for detections that last 3 seconds. Raising `AI_WORKER_CONF` to 0.5 brings the COCO rate down to 3.9% and still finds 94.3% of the fire photos.
+
+15 fire photos that looked almost the same as D-Fire training images were left out. A few COCO photos may really show fire or smoke.
+
 ## How it was trained
 
 - **Starting point:** [SalahALHaismawi/yolov26-fire-detection](https://huggingface.co/SalahALHaismawi/yolov26-fire-detection), the model this project used before.
