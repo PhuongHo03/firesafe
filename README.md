@@ -188,7 +188,7 @@ python3 -m venv venv
 ./venv/bin/python -m src.main --port 8090 --backend-url http://localhost:8080 --minio-url localhost:9000
 ```
 
-Place model weights under `ai-worker/models/` or pass `--model`.
+The service loads `ai-worker/weights/fire-smoke-dfire.pt` by default; pass `--model` to use another file.
 
 ### 5. Run Offline Video Detection
 
@@ -372,4 +372,4 @@ Default values are for local development only. Override them before any real dep
 - **Alert List Cache Is Short-Lived**: Backend caches `GET /api/v1/alerts` list responses in Redis for a short TTL and evicts `alerts:list:*` after alert create/delete commits.
 - **Telegram Photo Alerts Upload Bytes**: Notification service reads the MinIO object internally and sends it to Telegram through multipart `sendPhoto`, so deleting a local snapshot later does not remove already-sent Telegram media.
 - **Node Metrics Depend on Deployment OS**: On Linux native deployments, node-exporter is configured to read host CPU/RAM/Disk through mounted host paths. On Docker Desktop Windows, it reflects the Docker/WSL2 VM. GPU metrics require a dedicated exporter.
-- **Model Weights Are Runtime Artifacts**: YOLO `.pt` files are downloaded or placed at runtime and are not part of source control.
+- **Default Weights Ship With the Worker**: `ai-worker/weights/fire-smoke-dfire.pt` is in the repository and the Docker image. Other `.pt` files under `ai-worker/models/` stay out of source control. If an existing `.env` still sets `AI_MODEL_PATH=/app/models/best.pt`, the worker keeps using that older model.

@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 VIDEO_DETECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MODEL_PATH = VIDEO_DETECT_ROOT / "models" / "best.pt"
+DEFAULT_MODEL_PATH = VIDEO_DETECT_ROOT.parent / "ai-worker" / "weights" / "fire-smoke-dfire.pt"
 
 
 @dataclass(frozen=True)
