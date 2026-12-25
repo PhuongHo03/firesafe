@@ -22,7 +22,7 @@ Training and test images come from the same dataset, and the previous model was 
 
 ## Images from outside D-Fire
 
-On 25 December 2026 both models also scored images that neither was trained on, at threshold 0.25. The rows show the share of images with at least one detection, with 95% confidence intervals.
+On 25 December 2026 both models also scored images from two other datasets, at threshold 0.25. The rows show the share of images with at least one detection, with 95% confidence intervals.
 
 | Images | Previous model | This model |
 |---|---|---|
@@ -32,7 +32,7 @@ On 25 December 2026 both models also scored images that neither was trained on, 
 
 So the gain on D-Fire does not carry over to everyday photos: there, both models raise about the same number of false detections, and most of the ones from this model are `smoke`. A single image is not an alert, because the worker waits for detections that last 3 seconds. Raising `AI_WORKER_CONF` to 0.5 brings the COCO rate down to 3.9% and still finds 94.3% of the fire photos.
 
-15 fire photos that looked almost the same as D-Fire training images were left out. A few COCO photos may really show fire or smoke.
+15 fire photos that looked almost the same as D-Fire training images were left out. Whether the previous model saw any of these images in training was not checked. A few COCO photos may really show fire or smoke.
 
 ## How it was trained
 
