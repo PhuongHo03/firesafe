@@ -8,7 +8,7 @@ class YoloDetector:
         if not model_path.exists():
             raise FileNotFoundError(
                 f"Model not found: {model_path}\n"
-                "Place best.pt under video-detect/models/, or pass --model."
+                "Restore ai-worker/weights/fire-smoke-dfire.pt from the repository, or pass --model."
             )
         self.model = YOLO(str(model_path))
 

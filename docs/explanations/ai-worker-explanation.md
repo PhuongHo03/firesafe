@@ -9,7 +9,8 @@
 ```
 ai-worker/
 ├── requirements.txt                   ← Dependencies: CPU-only torch/torchvision, ultralytics, opencv-python, requests, minio
-├── models/                            ← Đặt best.pt tại đây
+├── weights/                           ← fire-smoke-dfire.pt, model mặc định đi kèm kho
+├── models/                            ← Đặt model .pt khác tại đây (không commit)
 └── src/
     ├── __init__.py
     ├── main.py                        ← App entrypoint: đọc env/CLI, validate model, start HTTP server
@@ -74,17 +75,17 @@ CLI debug video/image local đã tách sang `video-detect/`. Luồng này chạy
 | Thuộc tính | Giá trị |
 |---|---|
 | Framework | Ultralytics YOLO / PyTorch |
-| Weight file | `.pt`: mặc định `best.pt` trong Python service |
+| Weight file | `.pt`: mặc định `weights/fire-smoke-dfire.pt` |
 | Classes kỳ vọng | `smoke`, `fire` |
 | Input điển hình | RGB image/video, 640x640 |
 
-Đặt model mặc định tại:
+Model mặc định đi kèm kho và ảnh Docker:
 
 ```powershell
-ai-worker\models\best.pt
+ai-worker\weights\fire-smoke-dfire.pt
 ```
 
-Khi không truyền `--model`, Python service dùng `models/best.pt`. Nếu thiếu model, `src/services/detector.py` báo lỗi rõ trong `.runtime/logs/ai-worker.log`. Muốn dùng model `.pt` khác thì truyền `--model`, ví dụ `--model ./models/custom.pt`.
+Khi không truyền `--model`, Python service dùng `weights/fire-smoke-dfire.pt`. Nếu thiếu model, `src/services/detector.py` báo lỗi rõ trong `.runtime/logs/ai-worker.log`. Muốn dùng model `.pt` khác thì truyền `--model`, ví dụ `--model ./models/custom.pt`.
 
 Docker image cài PyTorch CPU-only (`torch==2.4.1+cpu`, `torchvision==0.19.1+cpu`) trước `ultralytics` để tránh pip kéo CUDA wheels rất lớn trong CPU-default container.
 
@@ -120,7 +121,7 @@ Mặc định:
 http://localhost:3000/cameras
 ```
 
-Worker container tự tải/cache `best.pt` vào Docker volume `ai_worker_models` nếu `/app/models/best.pt` chưa tồn tại. URL tải mặc định lấy từ root `.env` qua `AI_MODEL_URL`; nếu cần Hugging Face private token thì set `HF_TOKEN`.
+Worker container dùng sẵn `/app/weights/fire-smoke-dfire.pt` trong ảnh Docker, không tải gì. Muốn dùng model khác, đặt trong root `.env` cả `AI_MODEL_URL` (link tải) và `AI_MODEL_PATH` (đường dẫn dưới `/app/models`, được giữ trong volume `ai_worker_models`); nếu cần Hugging Face private token thì set `HF_TOKEN`.
 
 ---
 
@@ -132,14 +133,14 @@ Nếu cần chạy riêng AI Worker service ngoài Docker Compose:
 cd ai-worker
 python -m venv venv
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
-.\venv\Scripts\python.exe -m src.main --port 8090 --model .\models\best.pt
+.\venv\Scripts\python.exe -m src.main --port 8090 --model .\weights\fire-smoke-dfire.pt
 ```
 
 ```bash
 cd ai-worker
 python3 -m venv venv
 ./venv/bin/python -m pip install -r requirements.txt
-./venv/bin/python -m src.main --port 8090 --model ./models/best.pt
+./venv/bin/python -m src.main --port 8090 --model ./weights/fire-smoke-dfire.pt
 ```
 
 ---
@@ -152,7 +153,7 @@ AI Worker đọc cấu hình từ process env hoặc CLI args; RTSP mặc địn
 |---|---:|---|---|
 | `--host` | Không | `127.0.0.1` | Host bind service |
 | `--port` | Không | `8090` | Port HTTP service |
-| `--model` | Không | `models/best.pt` | Path model YOLO `.pt`; nếu truyền cờ này thì dùng đúng path đó |
+| `--model` | Không | `weights/fire-smoke-dfire.pt` | Path model YOLO `.pt`; nếu truyền cờ này thì dùng đúng path đó |
 | `--conf` | Không | `AI_WORKER_CONF`, fallback `0.25` | Ngưỡng confidence |
 | `--backend-url` | Không | `http://localhost:8080` | Backend API base URL |
 | `--username` | Không | `admin@nhattienchung.vn` | Email backend để login |

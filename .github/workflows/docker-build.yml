@@ -39,3 +39,15 @@ jobs:
           docker build -t "check:${{ matrix.image.name }}" -f "${{ matrix.image.file }}" "${{ matrix.image.context }}"
           size=$(docker image inspect "check:${{ matrix.image.name }}" --format '{{.Size}}')
           echo "${{ matrix.image.name }}: $(( $(date +%s) - start )) s, $(( size / 1000000 )) MB" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Load the shipped weights inside the worker image
+        if: matrix.image.name == 'ai-worker'
+        run: |
+          docker run --rm --entrypoint python check:ai-worker -c "
+          import os, numpy as np
+          from pathlib import Path
+          from src.services.detector import YoloDetector
+          d = YoloDetector(Path(os.environ['AI_MODEL_PATH']))
+          assert set(d.model.names.values()) == {'fire', 'smoke'}, d.model.names
+          assert len(d.predict_frame(np.zeros((480, 640, 3), np.uint8), conf=0.25)[0].boxes) == 0
+          print('weights load, labels:', d.model.names)"

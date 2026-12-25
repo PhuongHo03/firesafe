@@ -108,16 +108,12 @@ Không commit root `.env`; chỉ commit `.env.example`.
 
 ## 🤖 Worker model trong Docker
 
-`worker` dùng model mặc định `best.pt`.
+`worker` dùng model mặc định `/app/weights/fire-smoke-dfire.pt`, nằm sẵn trong ảnh Docker.
 
 Docker entrypoint kiểm tra `AI_MODEL_PATH`:
 
-1. Nếu `/app/models/best.pt` đã tồn tại trong volume `ai_worker_models` → dùng lại.
-2. Nếu chưa có → tải từ `AI_MODEL_URL`:
-
-```text
-https://huggingface.co/TommyNgx/YOLOv10-Fire-and-Smoke-Detection/resolve/main/best.pt
-```
+1. Nếu tệp đã có (mặc định luôn có) → dùng luôn.
+2. Nếu chưa có → tải từ `AI_MODEL_URL`. Chỉ cần khi đổi sang model khác, ví dụ `AI_MODEL_PATH=/app/models/custom.pt`.
 
 Volume:
 
@@ -127,7 +123,7 @@ ai_worker_models:/app/models
 
 Service `worker` start được không cần RTSP/GPU. RTSP chỉ cần khi user bấm **Start Detect** camera thật. Docker image mặc định dùng PyTorch CPU-only để tránh kéo CUDA wheels nặng; GPU runtime là hướng tối ưu riêng sau shadow testing/benchmark thực tế.
 
-Nếu Hugging Face repo/model yêu cầu auth, set `HF_TOKEN` trong root `.env`. Nếu đã có `/app/models/best.pt` trong volume `ai_worker_models`, worker dùng cache và không tải lại.
+Nếu Hugging Face repo/model yêu cầu auth, set `HF_TOKEN` trong root `.env`. Model tải về nằm trong volume `ai_worker_models` nên không tải lại. Nếu `.env` cũ vẫn đặt `AI_MODEL_PATH=/app/models/best.pt` thì worker tiếp tục dùng model cũ.
 
 ---
 
@@ -149,7 +145,7 @@ volumes:
   minio_data:          # Snapshot object storage
   redis_data:          # Redis AOF/data
   redisinsight_data:   # RedisInsight config
-  ai_worker_models:    # Hugging Face best.pt cache
+  ai_worker_models:    # Model tải thêm qua AI_MODEL_URL
   prometheus_data:     # Prometheus TSDB retention 7 ngày
 ```
 
